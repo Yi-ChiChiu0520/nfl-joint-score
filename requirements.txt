@@ -1,0 +1,10 @@
+nflreadpy==0.1.5
+polars==2.1.0
+pyarrow==26.0.1
+pandas==3.0.5
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+torch==2.15.0
+tabulate
+pytest
