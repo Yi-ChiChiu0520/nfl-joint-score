@@ -149,13 +149,15 @@ def fit_mlp(tr, dv, feats=ALL_FEATURES, h=64, wd=1e-2, drop=0.2, lr=1e-3, seed=0
     return net, sc, best, best_ep
 
 
-def predict_mlp(net, sc, d, feats=ALL_FEATURES):
-    """Returns (metrics, per-game predictions dict)."""
+def predict_mlp(net, sc, d, feats=ALL_FEATURES, score=True):
+    """Returns (metrics, per-game predictions dict). score=False skips metrics (for unplayed games)."""
     net.eval()
-    X, Y = _tensors(sc, d, feats)
+    X = torch.tensor(sc.transform(d[feats]), dtype=torch.float32)
     with torch.no_grad():
         mu, sig, rho = net(X)
-        nll = bvn_nll(mu, sig, rho, Y).item()
+        if score:
+            Y = torch.tensor(d[["home_score", "away_score"]].values, dtype=torch.float32)
+            nll = bvn_nll(mu, sig, rho, Y).item()
     mu, sig, rho = mu.numpy(), sig.numpy(), rho.numpy()
     # margin = H - A and total = H + A are normal with these means / SDs
     mm = mu[:, 0] - mu[:, 1]
@@ -163,7 +165,7 @@ def predict_mlp(net, sc, d, feats=ALL_FEATURES):
     tm = mu[:, 0] + mu[:, 1]
     ts = np.sqrt(sig[:, 0] ** 2 + sig[:, 1] ** 2 + 2 * rho * sig[:, 0] * sig[:, 1])
     pw = 1 - norm.cdf(-mm / ms)
-    pc = 1 - norm.cdf((d.spread_line.values - mm) / ms)
+    pc = 1 - norm.cdf((d.spread_line.values - mm) / ms)   # NaN if no line yet
     po = 1 - norm.cdf((d.total_line.values - tm) / ts)
     preds = dict(pw=pw, mm=mm, tm=tm, pc=pc, po=po, ms=ms, ts=ts, rho=rho)
-    return metrics(d, pw, mm, tm, pc, po, nll), preds
+    return (metrics(d, pw, mm, tm, pc, po, nll) if score else None), preds

@@ -30,6 +30,19 @@ pip install -r requirements.txt
 
 `results/tables.md` has every table and number in the report.
 
+## Weekly predictions
+
+```bash
+python scripts/06_predict.py --week 9 --refresh   # pull latest scores/lines/QBs (~15 s), then predict
+python scripts/06_predict.py --week 8             # use data already on disk
+python scripts/06_predict.py --season 2025 --week 3
+```
+
+This prints one row per game: the pick, P(home win), predicted home margin and total, the Vegas spread and total, ATS and O/U picks, and, for finished games, the final score and whether each pick was right. It also saves `results/predictions_<season>_wk<week>.csv`.
+
+- It uses the same model as the report (seed 0, trained on 2006–2020).
+- For upcoming games, the Vegas line is the current line, not the closing line, so it can still move. Games more than about a week out have no line or listed QBs yet; those columns stay blank until a later `--refresh`.
+
 ## Code layout
 
 ```

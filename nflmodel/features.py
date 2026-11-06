@@ -53,8 +53,9 @@ def build_features(alpha=0.15, cutoff=None, save=True):
             "rest_diff": (g.home_rest or 7) - (g.away_rest or 7), "div_game": g.div_game,
             "dome": int(g.roof in ("dome", "closed")),
             "wind": 0 if pd.isna(g.wind) else g.wind, "temp": 70 if pd.isna(g.temp) else g.temp,
-            "h_qb_change": int(lastqb.get(h) is not None and lastqb[h] != g.home_qb_id),
-            "a_qb_change": int(lastqb.get(a) is not None and lastqb[a] != g.away_qb_id),
+            # QB ids are missing for games too far ahead to have a listed starter: treat as "no change"
+            "h_qb_change": int(lastqb.get(h) is not None and pd.notna(g.home_qb_id) and lastqb[h] != g.home_qb_id),
+            "a_qb_change": int(lastqb.get(a) is not None and pd.notna(g.away_qb_id) and lastqb[a] != g.away_qb_id),
             "h_games": ngames[h], "a_games": ngames[a],
             "home_qb": g.home_qb_name, "away_qb": g.away_qb_name,
         }
