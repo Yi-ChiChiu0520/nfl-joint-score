@@ -1,6 +1,7 @@
 """Step 9 (final report): manual error analysis of the final model on dev.
 Writes results/final_error_sample.csv (40 random dev games the final model got wrong) and prints
-summary statistics that are compared with the midterm error analysis."""
+summary statistics that are compared with the midterm error analysis, and the example games in
+Table 5 of the final report."""
 import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent))
 import numpy as np
 import pandas as pd
@@ -47,7 +48,8 @@ if __name__ == "__main__":
     # specific midterm examples
     for desc, q in (("ARI-CAR 2021 wk10 (McCoy)", (d.season == 2021) & (d.week == 10) & (d.home == "ARI")),
                     ("CLE-CIN 2021 wk18 (resting)", (d.season == 2021) & (d.week == 18) & (d.home == "CLE")),
-                    ("NO-CIN 2022 wk6 (Dalton)", (d.season == 2022) & (d.week == 6) & (d.home == "NO"))):
+                    ("NO-CIN 2022 wk6 (Dalton)", (d.season == 2022) & (d.week == 6) & (d.home == "NO")),
+                    ("JAX-BUF 2021 wk9 (upset)", (d.season == 2021) & (d.week == 9) & (d.home == "JAX"))):
         r = d[q].iloc[0]
         print(f"{desc}: final margin {r.mm:+.1f} P(home) {r.pw:.2f} | midterm margin {r.mm_midterm:+.1f} | line {r.spread_line:+.1f} | "
               f"actual {r.home_score:.0f}-{r.away_score:.0f} | QB ratings {r.h_qb_rating:.3f} vs {r.a_qb_rating:.3f}")

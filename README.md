@@ -36,12 +36,13 @@ pip install -r requirements.txt
 | 4 | `python scripts/03_sweep.py` | `results/sweep.csv`: midterm MLP dev grid | midterm report |
 | 5 | `python scripts/04_evaluate.py` | `results/tables.md`: midterm results | midterm report |
 | 6 | `python scripts/05_error_analysis.py` | `results/error_sample.csv`: midterm error sample | midterm report |
-| 7 | `python scripts/07_final_sweep.py` | `results/final_sweep.csv`: discrete MLP (48 runs) and LightGBM (18 runs) dev grids | final §4 |
-| 8 | `python scripts/08_final_evaluate.py` | `results/final_tables.md`, `results/final_results.json`: Tables 1–2, bootstrap CIs, subgroups, 2026 forward test | final §5 |
-| 9 | `python scripts/09_final_error_analysis.py` | `results/final_error_sample.csv`: 40 random dev mistakes and statistics | final §6 |
+| 7 | `python scripts/07_final_sweep.py` | `results/final_sweep.csv`: discrete MLP (48 runs) and LightGBM (18 runs) dev grids (hyperparameter results in §4) | final §4 |
+| 8 | `python scripts/08_final_evaluate.py` | `results/final_tables.md`, `results/final_results.json`: Tables 1–4 (splits, main results, ablation, subgroups), bootstrap CIs, calibration check, 2026 forward test | final §3, §5 |
+| 9 | `python scripts/09_final_error_analysis.py` | `results/final_error_sample.csv`: 40 random dev mistakes, error statistics and Table 5 (example games) | final §6 |
 | 10 | `python scripts/10_figures.py` | `results/figures/*.pdf`: Figures 1–2 | final §5 |
 
-`results/final_tables.md` contains every number in the final report. Results are deterministic (fixed seeds)
+`results/final_tables.md` has the numbers in the final report's Tables 1–4 and Section 5; step 9 prints the
+error-analysis numbers and Table 5 (Section 6). Results are deterministic (fixed seeds)
 on a given machine. nflverse occasionally revises play-by-play data, and the 2026 forward test grows each
 week, so re-downloading later can shift numbers slightly.
 
