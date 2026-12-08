@@ -14,7 +14,13 @@ from .features import feature_path
 STATCOLS = [f"{s}_{side}_{k}" for s in "ha" for side in "od" for k in ["epa", "sr", "pass_epa", "rush_epa", "pf"]]
 CTX = ["elo_diff", "neutral", "rest_diff", "div_game", "dome", "wind", "temp", "h_games", "a_games"]
 QB = ["h_qb_change", "a_qb_change"]
-ALL_FEATURES = STATCOLS + CTX + QB  # 41 features
+ALL_FEATURES = STATCOLS + CTX + QB  # 31 midterm features
+# final-report feature groups
+QB_RATING = ["h_qb_rating", "a_qb_rating", "h_qb_exp", "a_qb_exp"]
+INJURY = [f"{s}_{k}" for s in "ha" for k in ["out_qb", "out_ol", "out_skill", "out_front", "out_secondary", "questionable"]] + ["inj_avail"]
+SEASON_CTX = ["playoff", "final_week", "h_winpct", "a_winpct"]
+FULL_FEATURES = ALL_FEATURES + QB_RATING + INJURY + SEASON_CTX  # 52 features
+FINAL_FEATURES = ALL_FEATURES + QB_RATING  # 35 features: best dev ablation set (scripts/08_final_evaluate.py)
 
 
 def load_games(alpha=0.15):

@@ -1,6 +1,10 @@
 data/
-results/
+results/*.parquet
+results/*.npz
+results/*.log
+results/predictions_*.csv
 __pycache__/
+.pytest_cache/
 .venv/
 *.pyc
 .ipynb_checkpoints/

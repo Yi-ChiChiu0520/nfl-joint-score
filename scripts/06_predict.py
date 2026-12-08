@@ -1,11 +1,12 @@
 """Step 6: per-game predictions for one week (past or upcoming).
 
-    python scripts/06_predict.py --week 8                 # current season
+    python scripts/06_predict.py --week 14                # current season
     python scripts/06_predict.py --week 10 --refresh      # pull latest scores/lines/QBs first
     python scripts/06_predict.py --season 2025 --week 3   # any past week
 
-Uses the same model as the report (MLP, h=64, wd=1e-2, dropout 0.2, seed 0, trained on
-2006-2020 with early stopping on 2021-22). Writes results/predictions_<season>_wk<week>.csv.
+Uses the final-report model by default (discrete score head, 5-seed ensemble, final features,
+trained on 2006-2020 with early stopping on 2021-22); --model midterm uses the midterm
+bivariate-normal MLP. Writes results/predictions_<season>_wk<week>.csv.
 """
 import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent.parent))
 import argparse
@@ -13,11 +14,13 @@ import numpy as np
 import pandas as pd
 from nflmodel.data import refresh_current_season
 from nflmodel.features import build_features
-from nflmodel.models import load_games, split, fit_mlp, predict_mlp, ALL_FEATURES
+from nflmodel.models import load_games, split, fit_mlp, predict_mlp, ALL_FEATURES, FINAL_FEATURES
+from nflmodel.final_models import fit_ensemble, predict_ensemble, summarize_joint
 from nflmodel.paths import RESULTS
 
 ALPHA = 0.15
-HP = dict(h=64, wd=1e-2, drop=0.2)
+HP = dict(h=64, wd=1e-2, drop=0.2)                                         # midterm model
+HP_DISCRETE = dict(h=32, wd=1e-3, drop=0.5, smooth=0.1, halflife=None)     # final model
 
 
 def spread_text(team_home, team_away, line):
@@ -34,6 +37,7 @@ def main():
     ap.add_argument("--week", type=int, required=True)
     ap.add_argument("--season", type=int, default=None, help="default: latest season")
     ap.add_argument("--refresh", action="store_true", help="re-download this season's data first (~1 min)")
+    ap.add_argument("--model", choices=["final", "midterm"], default="final")
     args = ap.parse_args()
 
     if args.refresh:
@@ -47,8 +51,12 @@ def main():
     if games.empty:
         sys.exit(f"No games found for {season} week {args.week}.")
 
-    net, sc, _, _ = fit_mlp(tr, dv, seed=0, **HP)
-    _, P = predict_mlp(net, sc, games, ALL_FEATURES, score=False)
+    if args.model == "final":
+        models = fit_ensemble(tr, dv, FINAL_FEATURES, **HP_DISCRETE)
+        P = summarize_joint(predict_ensemble(models, games, FINAL_FEATURES), games)
+    else:
+        net, sc, _, _ = fit_mlp(tr, dv, seed=0, **HP)
+        _, P = predict_mlp(net, sc, games, ALL_FEATURES, score=False)
 
     played = games.home_score.notna().values
     has_line = games.spread_line.notna().values
